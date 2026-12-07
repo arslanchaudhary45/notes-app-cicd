@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes App — CSC336 Assignment 3</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 24px; color: #222; }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1 { color: #1f497d; margin-bottom: 4px; }
+  .sub { color: #666; margin-top: 0; margin-bottom: 20px; font-size: 14px; }
+  .card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin-bottom: 16px; }
+  form.add input[type=text], form.add textarea { width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+  form.add textarea { height: 80px; resize: vertical; }
+  button { background: #1f497d; color: #fff; border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  button:hover { background: #16365e; }
+  .note { position: relative; }
+  .note h3 { margin: 0 0 6px 0; color: #1f497d; }
+  .note p { margin: 0 0 6px 0; white-space: pre-wrap; }
+  .note small { color: #888; }
+  .note form { position: absolute; top: 14px; right: 14px; }
+  .note form button { background: #c0392b; padding: 6px 12px; font-size: 12px; }
+  .note form button:hover { background: #922b21; }
+  .empty { color: #888; text-align: center; padding: 24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>&#x1F4DD; Notes App</h1>
+  <p class="sub">CSC336 — Parallel and Distributed Computing (DevOps) · Assignment 3 · Flask + PostgreSQL · Docker Compose</p>
+
+  <div class="card">
+    <form class="add" action="/add" method="post">
+      <input type="text" name="title" placeholder="Note title" required maxlength="200">
+      <textarea name="content" placeholder="Write your note..." required></textarea>
+      <button type="submit">Add Note</button>
+    </form>
+  </div>
+
+  {% if notes %}
+    {% for n in notes %}
+    <div class="card note">
+      <form action="/delete/{{ n.id }}" method="post" onsubmit="return confirm('Delete this note?');">
+        <button type="submit">Delete</button>
+      </form>
+      <h3>{{ n.title }}</h3>
+      <p>{{ n.content }}</p>
+      <small>#{{ n.id }} · {{ n.created_at.strftime('%Y-%m-%d %H:%M') if n.created_at else '' }}</small>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="card empty">No notes yet — add your first note above.</div>
+  {% endif %}
+</div>
+</body>
+</html>

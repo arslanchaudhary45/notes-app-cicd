@@ -1,0 +1,77 @@
+# CSC336 Assignment 3 — Notes web app + PostgreSQL + Selenium tests.
+# web + db are the deployed application (same as Assignment 2).
+# selenium + tests run under the "testing" profile only, so a plain
+# `docker compose up -d` deploys the app without starting the tests;
+# Stage 4 of the pipeline starts them with
+# `docker compose --profile testing run --rm tests`.
+# Database credentials are NOT hardcoded: they come from Docker Compose
+# secrets and are read from /run/secrets/ inside the containers.
+
+services:
+  web:
+    build: .
+    container_name: notesapp3_web
+    ports:
+      - "8081:5000"
+    environment:
+      DB_HOST: db
+      DB_NAME: notesdb
+    depends_on:
+      db:
+        condition: service_healthy
+    secrets:
+      - db_user
+      - db_password
+
+  db:
+    image: postgres:16
+    container_name: notesapp3_db
+    environment:
+      POSTGRES_DB: notesdb
+      POSTGRES_USER_FILE: /run/secrets/db_user
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    volumes:
+      - pgdata3:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U notesapp -d notesdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    secrets:
+      - db_user
+      - db_password
+
+  selenium:
+    image: selenium/standalone-chrome:latest
+    container_name: notesapp3_selenium
+    profiles:
+      - testing
+    ports:
+      - "4444:4444"
+    shm_size: 2gb
+
+  tests:
+    build: ./tests
+    container_name: notesapp3_tests
+    profiles:
+      - testing
+    environment:
+      APP_URL: http://web:5000
+      SELENIUM_URL: http://selenium:4444/wd/hub
+    volumes:
+      - ./test-reports:/reports
+    depends_on:
+      web:
+        condition: service_healthy
+      selenium:
+        condition: service_started
+    command: pytest -v --junitxml=/reports/report.xml
+
+volumes:
+  pgdata3:
+
+secrets:
+  db_user:
+    file: ./secrets/db_user.txt
+  db_password:
+    file: ./secrets/db_password.txt
