@@ -4,7 +4,7 @@
 // Triggered automatically by the GitHub webhook on every push to main.
 // Plugins required: Git, Pipeline, Docker Pipeline, JUnit, Email Extension.
 // Jenkins runs on the AWS EC2 instance (54.234.113.50:8080); the app is
-// deployed on the same instance and served on port 80.
+// deployed on the same instance and served on port 8081.
 pipeline {
     agent any
 
